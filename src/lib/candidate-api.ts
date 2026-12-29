@@ -142,16 +142,23 @@ export async function uploadDocument(
 }
 
 export async function openDocument(filePath: string) {
-  const signedUrl = await getDocumentPreviewUrl(filePath);
-  window.open(signedUrl, "_blank", "noopener");
+  const url = await getDocumentPreviewUrl(filePath);
+  window.open(url, "_blank", "noopener");
+  // Tab baru sudah memuat berkasnya; alamat sementara dilepas setelah itu.
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+/**
+ * Mengambil berkas dengan sesi pengguna saat ini (hak akses dicek setiap kali)
+ * dan mengembalikan alamat lokal yang hanya berlaku di tab browser ini.
+ * Tidak memakai tautan bertanda tangan, sehingga tidak ada tautan yang tetap
+ * berlaku setelah hak akses dicabut. Pemanggil melepasnya dengan
+ * URL.revokeObjectURL.
+ */
 export async function getDocumentPreviewUrl(filePath: string) {
-  const { data, error } = await supabase.storage
-    .from("candidate-files")
-    .createSignedUrl(filePath, 60 * 10);
+  const { data, error } = await supabase.storage.from("candidate-files").download(filePath);
   if (error || !data) throw error ?? new Error("Gagal membuka dokumen");
-  return data.signedUrl;
+  return URL.createObjectURL(data);
 }
 
 export async function deleteDocument(doc: DocumentRecord) {

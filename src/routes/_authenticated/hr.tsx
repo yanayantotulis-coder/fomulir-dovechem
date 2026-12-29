@@ -158,10 +158,17 @@ function HrPage() {
     }
   };
 
+  const releasePreviewUrl = () => {
+    setPreviewUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return null;
+    });
+  };
+
   const showPreview = async (candidate: ApplicationRecord, doc: AllDocumentRecord) => {
     setPreviewCandidate(candidate);
     setPreviewDoc(doc);
-    setPreviewUrl(null);
+    releasePreviewUrl();
     setPreviewBusy(true);
     try {
       setPreviewUrl(await getDocumentPreviewUrl(doc.file_path));
@@ -175,7 +182,7 @@ function HrPage() {
   const closePreview = () => {
     setPreviewCandidate(null);
     setPreviewDoc(null);
-    setPreviewUrl(null);
+    releasePreviewUrl();
   };
 
   const initials = (name: string) =>
